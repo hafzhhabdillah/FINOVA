@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import {
   ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown,
-  ChevronLeft, ChevronRight, CircleHelp, CreditCard, Download, Ellipsis,
-  Eye, EyeOff, LayoutDashboard, LogOut, Plus, Search, Settings,
+  ChevronRight, CircleHelp, CreditCard, Download, Ellipsis,
+  Eye, EyeOff, LayoutDashboard, Plus, Search, Settings,
   Sparkles, Target, TrendingUp, Wallet, X
 } from 'lucide-react'
 import {
