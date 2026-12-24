@@ -97,7 +97,7 @@ function App() {
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date()
       date.setDate(date.getDate() - (6 - index))
-      const key = date.toISOString().slice(0, 10)
+      const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
       return { key, day: date.toLocaleDateString('id-ID', { weekday: 'short' }), income: 0, expense: 0 }
     })
     transactions.forEach(item => {
