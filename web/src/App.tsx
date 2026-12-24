@@ -26,7 +26,8 @@ const money = (value: number | string) => new Intl.NumberFormat('id-ID', {
   style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
 }).format(Number(value || 0))
 
-async function api<T>(path: string, token: string | null, options: RequestInit = {}): Promise<T> {\n  if (!API_URL) throw new Error('API FINOVA belum dikonfigurasi di Vercel. Backend Laravel perlu di-deploy dan URL API publik diatur sebagai VITE_API_URL.');
+async function api<T>(path: string, token: string | null, options: RequestInit = {}): Promise<T> {
+  if (!API_URL) throw new Error('API FINOVA belum dikonfigurasi di Vercel. Backend Laravel perlu di-deploy dan URL API publik diatur sebagai VITE_API_URL.');
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')
   headers.set('Content-Type', 'application/json')
@@ -54,7 +55,12 @@ function App() {
   const [showAccountForm, setShowAccountForm] = useState(false)
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
   const [search, setSearch] = useState('')
-  const [authView, setAuthView] = useState<'landing' | 'login' | 'register'>('landing')\n  const [registerName, setRegisterName] = useState('')\n  const [registerEmail, setRegisterEmail] = useState('')\n  const [registerPassword, setRegisterPassword] = useState('')\n  const [registerPasswordConfirmation, setRegisterPasswordConfirmation] = useState('')\n  const [loginEmail, setLoginEmail] = useState('')
+  const [authView, setAuthView] = useState<'landing' | 'login' | 'register'>('landing')
+  const [registerName, setRegisterName] = useState('')
+  const [registerEmail, setRegisterEmail] = useState('')
+  const [registerPassword, setRegisterPassword] = useState('')
+  const [registerPasswordConfirmation, setRegisterPasswordConfirmation] = useState('')
+  const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
   const [form, setForm] = useState({ account_id: '', type: 'expense', category: 'Food & Drink', description: '', amount: '', transaction_date: new Date().toISOString().slice(0, 10) })
   const [accountForm, setAccountForm] = useState({ name: '', type: 'cash', currency: 'IDR', balance: '0' })
