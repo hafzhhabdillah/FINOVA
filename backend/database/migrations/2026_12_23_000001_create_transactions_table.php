@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\\Database\\Migrations\\Migration;
-use Illuminate\\Database\\Schema\\Blueprint;
-use Illuminate\\Support\\Facades\\Schema;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -18,7 +18,6 @@ return new class extends Migration
             $table->decimal('amount', 15, 2);
             $table->date('transaction_date');
             $table->timestamps();
-
             $table->index(['user_id', 'transaction_date']);
         });
     }
