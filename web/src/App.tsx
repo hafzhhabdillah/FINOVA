@@ -1,6 +1,7 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Bell, CircleHelp,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CircleHelp,
   CreditCard, Download, Eye, EyeOff, LayoutDashboard, LogOut,
   Plus, Search, Settings, Target, Wallet, X, Pencil, Trash2, RefreshCw
 } from 'lucide-react'
