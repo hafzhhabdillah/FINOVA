@@ -10,7 +10,7 @@ import {
 } from 'recharts'
 import './App.css'
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '')
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : '')).replace(/\/$/, '')
 
 type User = { id: number; name: string; email: string }
 type Account = { id: number; name: string; type: string; currency: string; balance: string; is_active: boolean }
@@ -26,7 +26,7 @@ const money = (value: number | string) => new Intl.NumberFormat('id-ID', {
   style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
 }).format(Number(value || 0))
 
-async function api<T>(path: string, token: string | null, options: RequestInit = {}): Promise<T> {
+async function api<T>(path: string, token: string | null, options: RequestInit = {}): Promise<T> {\n  if (!API_URL) throw new Error('API FINOVA belum dikonfigurasi di Vercel. Backend Laravel perlu di-deploy dan URL API publik diatur sebagai VITE_API_URL.');
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')
   headers.set('Content-Type', 'application/json')
@@ -54,7 +54,7 @@ function App() {
   const [showAccountForm, setShowAccountForm] = useState(false)
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
   const [search, setSearch] = useState('')
-  const [loginEmail, setLoginEmail] = useState('')
+  const [authView, setAuthView] = useState<'landing' | 'login' | 'register'>('landing')\n  const [registerName, setRegisterName] = useState('')\n  const [registerEmail, setRegisterEmail] = useState('')\n  const [registerPassword, setRegisterPassword] = useState('')\n  const [registerPasswordConfirmation, setRegisterPasswordConfirmation] = useState('')\n  const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
   const [form, setForm] = useState({ account_id: '', type: 'expense', category: 'Food & Drink', description: '', amount: '', transaction_date: new Date().toISOString().slice(0, 10) })
   const [accountForm, setAccountForm] = useState({ name: '', type: 'cash', currency: 'IDR', balance: '0' })
@@ -122,6 +122,28 @@ function App() {
       await loadData(result.token)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Login gagal.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleRegister(event: FormEvent) {
+    event.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const result = await api<{ token: string }>('/register', null, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: registerName,
+          email: registerEmail,
+          password: registerPassword,
+          password_confirmation: registerPasswordConfirmation,
+        }),
+      })
+      await loadData(result.token)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Registrasi gagal.')
     } finally {
       setLoading(false)
     }
@@ -202,18 +224,64 @@ function App() {
   }
 
   if (!token) return (
-    <div className="auth-screen">
-      <form className="auth-card" onSubmit={handleLogin}>
-        <div className="brand auth-brand"><span className="brand-mark"><Wallet size={20} /></span><span>FINOVA<span className="brand-period">.</span></span></div>
-        <span className="eyebrow">WELCOME BACK</span>
-        <h1>Manage your money<br />with clarity.</h1>
-        <p>Masuk menggunakan akun FINOVA yang sudah terdaftar.</p>
-        {error && <div className="alert error-alert">{error}</div>}
-        <label>Email<input type="email" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)} placeholder="nama@email.com" /></label>
-        <label>Password<input type="password" required value={loginPassword} onChange={e => setLoginPassword(e.target.value)} placeholder="Password akun" /></label>
-        <button className="primary-button auth-submit" disabled={loading}>{loading ? 'Memproses...' : 'Login ke FINOVA'}</button>
-        <small>Belum ada fitur registrasi dari halaman ini. Akun dapat dibuat melalui endpoint register API.</small>
-      </form>
+    <div className="public-site">
+      <header className="public-header">
+        <a className="brand public-brand" href="#home" onClick={e => { e.preventDefault(); setAuthView('landing') }}>
+          <span className="brand-mark"><Wallet size={20} /></span><span>FINOVA<span className="brand-period">.</span></span>
+        </a>
+        <nav className="public-nav"><a href="#features">Features</a><a href="#how-it-works">How it works</a></nav>
+        <div className="public-header-actions">
+          <button className="public-login" onClick={() => { setError(''); setAuthView('login') }}>Log in</button>
+          <button className="primary-button" onClick={() => { setError(''); setAuthView('register') }}>Get started <ArrowUpRight size={15} /></button>
+        </div>
+      </header>
+
+      {authView === 'landing' && <>
+        <main id="home">
+          <section className="landing-hero">
+            <div className="landing-copy">
+              <div className="eyebrow"><span className="status-dot" /> YOUR MONEY, MORE MEANINGFUL</div>
+              <h1>Make every<br />money move <span>count.</span></h1>
+              <p>Atur pemasukan, pantau pengeluaran, dan capai tujuan finansial dalam satu ruang yang sederhana.</p>
+              <div className="landing-actions"><button className="primary-button landing-cta" onClick={() => setAuthView('register')}>Start managing your money <ArrowUpRight size={17} /></button><button className="landing-secondary" onClick={() => setAuthView('login')}>I already have an account</button></div>
+              <div className="landing-trust"><span><i /> Personal finance</span><span><i /> Shared expenses</span><span><i /> Clear insights</span></div>
+            </div>
+            <div className="landing-visual" aria-label="FINOVA finance dashboard preview">
+              <div className="visual-glow" />
+              <div className="preview-window">
+                <div className="preview-top"><span className="preview-logo"><span className="brand-mark"><Wallet size={13} /></span> FINOVA</span><span className="preview-dots">•••</span></div>
+                <div className="preview-caption">TOTAL BALANCE</div>
+                <div className="preview-balance">Rp 12.850.000</div>
+                <div className="preview-change">↗ Your finances at a glance</div>
+                <div className="preview-chart"><div className="preview-chart-label"><span>Cash flow</span><small>Last 7 days</small></div><svg viewBox="0 0 420 130" role="img" aria-label="Decorative cash flow chart"><path d="M0 105 C35 90 45 98 75 76 S125 88 155 58 S205 75 235 44 S280 63 310 34 S365 48 420 10" fill="none" stroke="#0B9B70" strokeWidth="3" strokeLinecap="round"/><path d="M0 105 C35 90 45 98 75 76 S125 88 155 58 S205 75 235 44 S280 63 310 34 S365 48 420 10 L420 130 L0 130Z" fill="url(#previewFill)"/><defs><linearGradient id="previewFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0B9B70" stopOpacity=".18"/><stop offset="1" stopColor="#0B9B70" stopOpacity="0"/></linearGradient></defs></svg></div>
+                <div className="preview-bottom"><div><span className="preview-icon income-preview">↙</span><span><b>Income</b><small>This month</small></span><strong>+ Rp 8,2 jt</strong></div><div><span className="preview-icon expense-preview">↗</span><span><b>Expenses</b><small>This month</small></span><strong>− Rp 3,4 jt</strong></div></div>
+              </div>
+              <div className="floating-note"><span className="floating-check">✓</span><span><b>Stay on track</b><small>One clear view of your money</small></span></div>
+            </div>
+          </section>
+          <section className="landing-stats"><div><strong>01</strong><span>One place for your finances</span></div><div><strong>02</strong><span>Clearer spending habits</span></div><div><strong>03</strong><span>Goals worth growing toward</span></div></section>
+          <section className="landing-features" id="features"><div className="section-intro"><span className="eyebrow">BUILT AROUND YOUR LIFE</span><h2>Less money confusion.<br /><span>More financial clarity.</span></h2><p>Tools sederhana untuk membantu kamu memahami dan mengelola keuangan sehari-hari.</p></div><div className="feature-cards"><article><span className="feature-icon"><ArrowLeftRight size={20}/></span><h3>Track every move</h3><p>Catat pemasukan dan pengeluaran, lalu lihat perubahan saldo akunmu.</p></article><article><span className="feature-icon"><Wallet size={20}/></span><h3>All wallets in one view</h3><p>Pisahkan pencatatan uang tunai, rekening, dan e-wallet dengan rapi.</p></article><article><span className="feature-icon"><Target size={20}/></span><h3>Grow with a goal</h3><p>Bangun kebiasaan finansial yang lebih terarah dengan target yang jelas.</p></article></div></section>
+          <section className="landing-bottom-cta" id="how-it-works"><div><span className="eyebrow">A CLEARER WAY FORWARD</span><h2>Your next money decision<br />starts with a better overview.</h2></div><button className="primary-button landing-cta" onClick={() => setAuthView('register')}>Create your free account <ArrowUpRight size={17}/></button></section>
+        </main>
+        <footer className="public-footer"><a className="brand" href="#home"><span className="brand-mark"><Wallet size={17}/></span><span>FINOVA<span className="brand-period">.</span></span></a><span>Take control. Spend wisely. Grow financially.</span><small>© 2026 FINOVA</small></footer>
+      </>}
+
+      {authView !== 'landing' && <main className="auth-screen auth-screen-public">
+        <form className="auth-card" onSubmit={authView === 'login' ? handleLogin : handleRegister}>
+          <button type="button" className="auth-back" onClick={() => { setError(''); setAuthView('landing') }}>← Back to home</button>
+          <div className="brand auth-brand"><span className="brand-mark"><Wallet size={20} /></span><span>FINOVA<span className="brand-period">.</span></span></div>
+          <span className="eyebrow">{authView === 'login' ? 'WELCOME BACK' : 'CREATE YOUR ACCOUNT'}</span>
+          <h1>{authView === 'login' ? <>Manage your money<br />with clarity.</> : <>Start your financial<br />journey here.</>}</h1>
+          <p>{authView === 'login' ? 'Masuk untuk melanjutkan ke ruang keuanganmu.' : 'Buat akun FINOVA untuk mulai mengelola keuanganmu.'}</p>
+          {error && <div className="alert error-alert">{error}</div>}
+          {authView === 'register' && <label>Nama lengkap<input required maxLength={255} value={registerName} onChange={e => setRegisterName(e.target.value)} placeholder="Nama kamu" /></label>}
+          <label>Email<input type="email" required value={authView === 'login' ? loginEmail : registerEmail} onChange={e => authView === 'login' ? setLoginEmail(e.target.value) : setRegisterEmail(e.target.value)} placeholder="nama@email.com" /></label>
+          <label>Password<input type="password" minLength={8} required value={authView === 'login' ? loginPassword : registerPassword} onChange={e => authView === 'login' ? setLoginPassword(e.target.value) : setRegisterPassword(e.target.value)} placeholder={authView === 'login' ? 'Password akun' : 'Minimal 8 karakter'} /></label>
+          {authView === 'register' && <label>Konfirmasi password<input type="password" minLength={8} required value={registerPasswordConfirmation} onChange={e => setRegisterPasswordConfirmation(e.target.value)} placeholder="Ulangi password" /></label>}
+          <button className="primary-button auth-submit" disabled={loading}>{loading ? 'Memproses...' : authView === 'login' ? 'Login ke FINOVA' : 'Create account'}</button>
+          <small>{authView === 'login' ? <>Belum punya akun? <button type="button" className="auth-switch" onClick={() => { setError(''); setAuthView('register') }}>Daftar sekarang</button></> : <>Sudah punya akun? <button type="button" className="auth-switch" onClick={() => { setError(''); setAuthView('login') }}>Login</button></>}</small>
+        </form>
+      </main>}
     </div>
   )
 
