@@ -1,20 +1,15 @@
 <?php
 
-namespace App\\Models;
+namespace App\Models;
 
-use Illuminate\\Database\\Eloquent\\Model;
-use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
     protected $fillable = [
-        'user_id',
-        'account_id',
-        'type',
-        'category',
-        'description',
-        'amount',
-        'transaction_date',
+        'user_id', 'account_id', 'type', 'category',
+        'description', 'amount', 'transaction_date',
     ];
 
     protected function casts(): array
