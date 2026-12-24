@@ -27,15 +27,11 @@ const money = (value: number | string) => new Intl.NumberFormat('id-ID', {
 }).format(Number(value || 0))
 
 async function api<T>(path: string, token: string | null, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(API_URL + path, {
-    ...options,
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: 'Bearer ' + token } : {}),
-      ...options.headers,
-    },
-  })
+  const headers = new Headers(options.headers)
+  headers.set('Accept', 'application/json')
+  headers.set('Content-Type', 'application/json')
+  if (token) headers.set('Authorization', 'Bearer ' + token)
+  const response = await fetch(API_URL + path, { ...options, headers })
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) {
     const message = payload.message || Object.values(payload.errors || {}).flat().join(' ') || 'Request gagal. Periksa koneksi API.'
